@@ -1,0 +1,6 @@
+{
+  "name": "世界美学图鉴 — World Beauty Atlas",
+  "description": "基于 1/4 广东省（约 4.5 万 km²）文化区粒度的全球 24 区纪实美学地理图谱，包含暗色地图探索、3:4 人像画廊、骨相体态与文化档案及浏览器端拼图切分工作台。",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
