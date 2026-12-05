@@ -28,7 +28,6 @@ export const ASIA_MIDEAST_REGIONS: RegionProfile[] = [
     plates: ['町屋障子午后', '鸭川石阶微风', '苔庭廊下静坐', '古书店街暮色'],
     lighting: '障子纸滤过柔侧光',
     setting: '老杉木廊道与深靛针织',
-    defaultImageUrl: '/src/assets/images/portrait_jp_kansai_1796393515793.jpg',
   }),
   buildRegion({
     id: 'jp_kanto',
@@ -475,7 +474,6 @@ export const ASIA_MIDEAST_REGIONS: RegionProfile[] = [
     plates: ['釉砖拱廊斜阳', '三十三孔桥暮光', '波斯庭院水池', '茶馆彩窗静影'],
     lighting: '高原午后金色漫射光',
     setting: '彩釉拱门与炭黑亚麻巾',
-    defaultImageUrl: '/src/assets/images/portrait_ir_isfahan_1796393517320.jpg',
   }),
   buildRegion({
     id: 'lb_levant',

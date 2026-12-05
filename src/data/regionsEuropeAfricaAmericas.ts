@@ -106,7 +106,6 @@ export const EUROPE_AFRICA_AMERICAS_REGIONS: RegionProfile[] = [
     plates: ['奥斯曼铁艺窗畔', '塞纳左岸书摊', '玛黑区石院午后', '雨后咖啡馆窗边'],
     lighting: '巴黎银灰阴天窗光',
     setting: '石灰岩阳台与人字纹衣',
-    defaultImageUrl: '/src/assets/images/portrait_fr_paris_1796393519430.jpg',
   }),
   buildRegion({
     id: 'de_bavaria',
@@ -369,7 +368,6 @@ export const EUROPE_AFRICA_AMERICAS_REGIONS: RegionProfile[] = [
     plates: ['夯土庭院拱廊', '阿特拉斯山麓晨光', '棕榈绿洲阴影', '屋顶露台暮色'],
     lighting: '暖红土墙漫射反光',
     setting: '里亚德拱廊与本白亚麻',
-    defaultImageUrl: '/src/assets/images/portrait_ma_marrakesh_1796393518011.jpg',
   }),
   buildRegion({
     id: 'eg_cairo',

@@ -147,8 +147,17 @@ test('formatCoordinates, computeAtlasProgress, and export generators work cleanl
 
   const baseProgress = computeAtlasProgress(REGIONS, {});
   assert.equal(baseProgress.total, 304);
-  assert.equal(baseProgress.populated, 6);
+  assert.equal(baseProgress.populated, 304);
+  assert.equal(baseProgress.regionsWithPhotos, 76);
   assert.equal(baseProgress.customCount, 0);
+
+  for (const region of REGIONS) {
+    for (const plate of region.portraits) {
+      assert.equal(plate.defaultImageUrl, `assets/portraits/${region.id}/${plate.slot}.jpg`);
+      const portraitPath = path.resolve(process.cwd(), plate.defaultImageUrl);
+      assert.ok(fs.existsSync(portraitPath), `Missing portrait file: ${plate.defaultImageUrl}`);
+    }
+  }
 
   const jsonStr = generateRegionsJson(REGIONS);
   const parsed = JSON.parse(jsonStr);

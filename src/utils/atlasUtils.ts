@@ -198,7 +198,13 @@ export function resolvePortraitUrl(
   const custom = customPortraits[getPortraitKey(region.id, slot)];
   if (custom?.dataUrl) return custom.dataUrl;
   const spec = region.portraits.find((p) => p.slot === slot);
-  return spec?.defaultImageUrl ?? null;
+  const url = spec?.defaultImageUrl;
+  if (!url) return null;
+  if (/^(?:data:|https?:|\/|\.)/.test(url)) {
+    return url;
+  }
+  const base = (import.meta as { env?: { BASE_URL?: string } }).env?.BASE_URL ?? '';
+  return `${base}${url}`;
 }
 
 /**
