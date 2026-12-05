@@ -25,19 +25,21 @@ interface CompactRegionSeed {
   plates: [string, string, string, string];
   lighting: string;
   setting: string;
-  defaultImageUrl?: string;
 }
 
 export function buildRegion(seed: CompactRegionSeed): RegionProfile {
   const lenses = ['50mm · f/2.0', '35mm · f/2.4', '85mm · f/2.0', '50mm · f/1.8'];
-  const portraits = seed.plates.map((title, idx): PortraitPlateSpec => ({
-    slot: (idx + 1) as 1 | 2 | 3 | 4,
-    title,
-    lighting: seed.lighting,
-    lens: lenses[idx],
-    setting: seed.setting,
-    ...(idx === 0 && seed.defaultImageUrl ? { defaultImageUrl: seed.defaultImageUrl } : {}),
-  })) as [PortraitPlateSpec, PortraitPlateSpec, PortraitPlateSpec, PortraitPlateSpec];
+  const portraits = seed.plates.map((title, idx): PortraitPlateSpec => {
+    const slot = (idx + 1) as 1 | 2 | 3 | 4;
+    return {
+      slot,
+      title,
+      lighting: seed.lighting,
+      lens: lenses[idx],
+      setting: seed.setting,
+      defaultImageUrl: `assets/portraits/${seed.id}/${slot}.jpg`,
+    };
+  }) as [PortraitPlateSpec, PortraitPlateSpec, PortraitPlateSpec, PortraitPlateSpec];
 
   return {
     id: seed.id,
@@ -100,7 +102,6 @@ export const CHINA_REGIONS: RegionProfile[] = [
     plates: ['西关庭院晨光', '骑楼廊下侧影', '珠江渡口阴天', '茶室午后静照'],
     lighting: '榕荫漫射自然光',
     setting: '青砖天井与素色棉麻',
-    defaultImageUrl: '/src/assets/images/portrait_gd_guangfu_1796393514722.jpg',
   }),
   buildRegion({
     id: 'gd_chaoshan',
@@ -207,7 +208,6 @@ export const CHINA_REGIONS: RegionProfile[] = [
     plates: ['平江河畔石墙', '园林漏窗侧影', '青石拱桥细雨', '丝绸作坊窗畔'],
     lighting: '江南阴天均匀柔光',
     setting: '斑驳白墙与黛青真丝',
-    defaultImageUrl: '/src/assets/images/portrait_cn_jiangnan_1796393535950.jpg',
   }),
   buildRegion({
     id: 'cn_shandong',

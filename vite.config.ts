@@ -6,6 +6,7 @@ import {defineConfig} from 'vite';
 
 export default defineConfig(() => {
   return {
+    base: './',
     plugins: [
       react(),
       tailwindcss(),
@@ -24,6 +25,23 @@ export default defineConfig(() => {
           const distAssets = path.resolve(distDir, 'src/assets');
           if (fs.existsSync(distDir) && fs.existsSync(srcAssets)) {
             fs.cpSync(srcAssets, distAssets, {recursive: true, force: true});
+          }
+        },
+      },
+      // Copies static assets/portraits/<region_id>/1.jpg–4.jpg into dist/assets/portraits
+      // so static portrait paths resolve cleanly in production and GitHub Pages builds.
+      {
+        name: 'copy-atlas-portraits',
+        apply: 'build',
+        closeBundle(error?: Error): void {
+          if (error) {
+            return;
+          }
+          const distDir = path.resolve(__dirname, 'dist');
+          const srcPortraits = path.resolve(__dirname, 'assets/portraits');
+          const distPortraits = path.resolve(distDir, 'assets/portraits');
+          if (fs.existsSync(distDir) && fs.existsSync(srcPortraits)) {
+            fs.cpSync(srcPortraits, distPortraits, {recursive: true, force: true});
           }
         },
       },
