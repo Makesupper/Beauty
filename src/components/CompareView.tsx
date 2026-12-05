@@ -19,10 +19,12 @@ interface CompareViewProps {
 }
 
 const CURATED_PAIRS: { label: string; left: string; right: string }[] = [
-  { label: '广府 vs 潮汕（1/4 广东微粒度）', left: 'gd_guangfu', right: 'gd_chaoshan' },
+  { label: '广府 vs 潮汕（1/4 广东）', left: 'gd_guangfu', right: 'gd_chaoshan' },
+  { label: '江南太湖 vs 川渝盆地', left: 'cn_jiangnan', right: 'cn_sichuan' },
+  { label: '京津燕赵 vs 天山喀什', left: 'cn_beijing', right: 'cn_xinjiang' },
   { label: '江南太湖 vs 日本关西', left: 'cn_jiangnan', right: 'jp_kansai' },
-  { label: '法国巴黎 vs 伊朗伊斯法罕', left: 'fr_paris', right: 'ir_isfahan' },
-  { label: '摩洛哥马拉喀什 vs 埃塞俄比亚高地', left: 'ma_marrakesh', right: 'et_amhara' },
+  { label: '法国巴黎 vs 俄罗斯圣彼得堡', left: 'fr_paris', right: 'ru_petersburg' },
+  { label: '土耳其伊斯坦布尔 vs 伊朗伊斯法罕', left: 'tr_istanbul', right: 'ir_isfahan' },
 ];
 
 export function CompareView({

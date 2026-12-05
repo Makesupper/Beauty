@@ -35,22 +35,22 @@
   }
 }
 
-/* Leaflet CartoDB Dark Integration */
+/* Leaflet Official China Standard Dark Basemap Integration */
 .leaflet-container {
   background: #090a0c;
   font-family: 'Plus Jakarta Sans', 'Noto Sans SC', sans-serif;
 }
 
 .leaflet-control-attribution {
-  background: rgba(11, 12, 14, 0.78) !important;
-  color: #707683 !important;
+  background: rgba(11, 12, 14, 0.82) !important;
+  color: #8a909c !important;
   font-size: 10px !important;
   border-top-left-radius: 4px;
   padding: 2px 6px !important;
 }
 
 .leaflet-control-attribution a {
-  color: #a1a6b0 !important;
+  color: #b8bec9 !important;
 }
 
 .atlas-tooltip {
@@ -72,12 +72,20 @@
   border: none;
 }
 
-.atlas-dark-tiles {
-  filter: brightness(0.86) contrast(1.08);
+.atlas-geo-label {
+  background: transparent;
+  border: none;
+  pointer-events: none;
 }
 
-.atlas-osm-dark-fallback {
-  filter: invert(100%) hue-rotate(180deg) brightness(86%) contrast(92%) saturate(20%);
+/* Official AutoNavi Chinese Standard Map rendered in museum obsidian monochrome */
+.atlas-amap-dark {
+  filter: invert(100%) hue-rotate(180deg) brightness(80%) contrast(94%) saturate(16%);
+}
+
+/* Borderless physical relief fallback (zero disputed international border lines) */
+.atlas-relief-dark {
+  filter: grayscale(100%) invert(92%) brightness(52%) contrast(118%);
 }
 
 /* Subtle archival scrollbars */

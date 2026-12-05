@@ -7,7 +7,7 @@ interface TopBarProps {
 
 const NAV_ITEMS: { id: AppView; label: string }[] = [
   { id: 'map', label: '地图探索' },
-  { id: 'catalog', label: '24区图录' },
+  { id: 'catalog', label: '全区图录' },
   { id: 'compare', label: '双区对照' },
   { id: 'workbench', label: '切图与部署' },
 ];

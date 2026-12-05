@@ -87,13 +87,18 @@ export default function App() {
   };
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#0B0C0E] text-[#F3F1EC]">
+    <div
+      className={`flex flex-col bg-[#0B0C0E] text-[#F3F1EC] ${
+        activeView === 'map' ? 'min-h-screen lg:h-screen lg:overflow-hidden' : 'min-h-screen'
+      }`}
+    >
       <TopBar activeView={activeView} onNavigate={setActiveView} />
 
       {activeView === 'map' && (
-        <main className="flex flex-1 flex-col lg:h-[calc(100vh-3.5rem)] lg:flex-row lg:overflow-hidden">
+        <main className="flex min-h-0 flex-1 flex-col lg:flex-row lg:overflow-hidden">
           <AtlasMap
             regions={visibleMapRegions}
+            totalRegions={REGIONS.length}
             selectedRegionId={activeRegion.id}
             activeMacroFilter={mapMacroFilter}
             customPortraits={customPortraits}

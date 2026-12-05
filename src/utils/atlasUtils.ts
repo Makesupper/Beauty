@@ -29,6 +29,8 @@ export function filterRegions(
       region.id,
       region.nameZh,
       region.nameEn,
+      region.country ?? '',
+      region.subRegion ?? '',
       region.headline,
       region.climate,
       region.culturalRoot,

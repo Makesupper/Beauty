@@ -1,5 +1,6 @@
 export type MacroRegionId =
   | 'guangdong_quad'
+  | 'china_regions'
   | 'east_asia'
   | 'se_south_asia'
   | 'central_west_asia'
@@ -28,6 +29,8 @@ export interface RegionProfile {
   id: string;
   nameZh: string;
   nameEn: string;
+  country?: string;
+  subRegion?: string;
   macroRegionId: MacroRegionId;
   lat: number;
   lng: number;

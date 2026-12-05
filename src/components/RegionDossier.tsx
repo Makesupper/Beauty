@@ -99,7 +99,11 @@ export function RegionDossier({
       <div className="flex-1 overflow-y-auto px-5 py-4 sm:px-6">
         {/* Clean Unboxed Metadata Line */}
         <div className="flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#A1A6B0]">
-          <span className="text-[#C8A26A]">{macro?.label ?? region.macroRegionId}</span>
+          <span className="text-[#C8A26A]">
+            {region.country && region.subRegion
+              ? `${region.country} · ${region.subRegion}`
+              : macro?.label ?? region.macroRegionId}
+          </span>
           <span aria-hidden="true">·</span>
           <span className="font-mono-tabular">{formatCoordinates(region.lat, region.lng)}</span>
           <span aria-hidden="true">·</span>

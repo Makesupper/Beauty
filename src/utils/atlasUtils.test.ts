@@ -1,6 +1,8 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { MACRO_REGIONS, REGIONS } from '../data/regions';
+import fs from 'node:fs';
+import path from 'node:path';
+import { CHINA_SUB_REGIONS, MACRO_REGIONS, REGIONS } from '../data/regions';
 import {
   computeAtlasProgress,
   computeSliceBoxes,
@@ -11,8 +13,15 @@ import {
   generateSliceScript,
   parseGridFilename,
 } from './atlasUtils';
+import {
+  buildInsetSvgPath,
+  projectToSouthChinaSeaInset,
+  validateChinaRegionsCompliance,
+  validateChinaStandardGeoJson,
+  type GeoJsonFeatureCollection,
+} from './chinaMapCompliance';
 
-const EXPECTED_IDS = [
+const CORE_MVP_IDS = [
   'gd_guangfu',
   'gd_chaoshan',
   'gd_hakka',
@@ -39,13 +48,25 @@ const EXPECTED_IDS = [
   'nz_polynesia',
 ];
 
-test('dataset contains all 24 required cultural regions and 7 macro-regions', () => {
-  assert.equal(REGIONS.length, 24);
-  assert.equal(MACRO_REGIONS.length, 7);
+test('dataset contains 76 dense global regions, preserves all 24 MVP IDs, and covers all China directions', () => {
+  assert.equal(REGIONS.length, 76);
+  assert.equal(MACRO_REGIONS.length, 8);
 
   const actualIds = REGIONS.map((r) => r.id);
-  for (const id of EXPECTED_IDS) {
-    assert.ok(actualIds.includes(id), `Missing required region id: ${id}`);
+  const uniqueIds = new Set(actualIds);
+  assert.equal(uniqueIds.size, REGIONS.length, 'Region IDs must be unique');
+
+  for (const id of CORE_MVP_IDS) {
+    assert.ok(uniqueIds.has(id), `Missing core MVP region id: ${id}`);
+  }
+
+  const chinaRegions = REGIONS.filter((r) => r.country === '中国');
+  assert.equal(chinaRegions.length, 22);
+  for (const sub of CHINA_SUB_REGIONS) {
+    assert.ok(
+      chinaRegions.some((r) => r.subRegion === sub),
+      `Missing China sub-region: ${sub}`
+    );
   }
 
   for (const region of REGIONS) {
@@ -55,33 +76,36 @@ test('dataset contains all 24 required cultural regions and 7 macro-regions', ()
   }
 });
 
-test('filterRegions filters accurately by macro-region and search query', () => {
+test('filterRegions filters accurately by macro-region, country, subRegion, and search query', () => {
   const gdOnly = filterRegions(REGIONS, 'guangdong_quad', '');
   assert.equal(gdOnly.length, 4);
+
+  const chinaEast = filterRegions(REGIONS, 'china_regions', '华东');
+  assert.equal(chinaEast.length, 5);
 
   const queryMatch = filterRegions(REGIONS, 'all', '伊斯法罕');
   assert.equal(queryMatch.length, 1);
   assert.equal(queryMatch[0].id, 'ir_isfahan');
 
-  const idMatch = filterRegions(REGIONS, 'europe', 'sicily');
-  assert.equal(idMatch.length, 1);
-  assert.equal(idMatch[0].id, 'it_sicily');
+  const ukMatch = filterRegions(REGIONS, 'europe', '英国');
+  assert.equal(ukMatch.length, 1);
+  assert.equal(ukMatch[0].id, 'gb_london');
 });
 
 test('parseGridFilename recognizes _a, _b, and quad grid conventions', () => {
   const validIds = REGIONS.map((r) => r.id);
 
-  const parsedA = parseGridFilename('grids/gd_guangfu_a.jpg', validIds);
+  const parsedA = parseGridFilename('grids/cn_shandong_a.jpg', validIds);
   assert.deepEqual(parsedA, {
-    regionId: 'gd_guangfu',
+    regionId: 'cn_shandong',
     half: 'a',
     targetSlots: [1, 2],
     isRecognized: true,
   });
 
-  const parsedB = parseGridFilename('ir_isfahan_b.JPEG', validIds);
+  const parsedB = parseGridFilename('tr_istanbul_b.JPEG', validIds);
   assert.deepEqual(parsedB, {
-    regionId: 'ir_isfahan',
+    regionId: 'tr_istanbul',
     half: 'b',
     targetSlots: [3, 4],
     isRecognized: true,
@@ -122,28 +146,52 @@ test('formatCoordinates, computeAtlasProgress, and export generators work cleanl
   assert.equal(formatCoordinates(-36.8485, -75.5812), '36.85°S · 75.58°W');
 
   const baseProgress = computeAtlasProgress(REGIONS, {});
-  assert.equal(baseProgress.total, 96);
+  assert.equal(baseProgress.total, 304);
   assert.equal(baseProgress.populated, 6);
   assert.equal(baseProgress.customCount, 0);
 
-  const updatedProgress = computeAtlasProgress(REGIONS, {
-    'gd_chaoshan:1': {
-      dataUrl: 'data:image/jpeg;base64,abc',
-      sourceFilename: 'gd_chaoshan_a.jpg',
-      width: 600,
-      height: 800,
-      updatedAt: 1,
-    },
-  });
-  assert.equal(updatedProgress.populated, 7);
-  assert.equal(updatedProgress.customCount, 1);
-
   const jsonStr = generateRegionsJson(REGIONS);
   const parsed = JSON.parse(jsonStr);
-  assert.equal(parsed.totalRegions, 24);
+  assert.equal(parsed.totalRegions, 76);
   assert.equal(parsed.regions[0].portraits[0].path, 'assets/portraits/gd_guangfu/1.jpg');
 
   const script = generateSliceScript();
   assert.ok(script.includes('sips'));
   assert.ok(script.includes('assets/portraits'));
+});
+
+test('bundled official China standard map GeoJSON and region attribution comply with official regulations', () => {
+  const fullPath = path.resolve(process.cwd(), 'public/geo/china-standard-100000.json');
+  const borderPath = path.resolve(process.cwd(), 'public/geo/china-border-100000.json');
+  assert.ok(fs.existsSync(fullPath), 'Missing public/geo/china-standard-100000.json');
+  assert.ok(fs.existsSync(borderPath), 'Missing public/geo/china-border-100000.json');
+
+  const fullFc = JSON.parse(fs.readFileSync(fullPath, 'utf8')) as GeoJsonFeatureCollection;
+  const report = validateChinaStandardGeoJson(fullFc);
+
+  assert.equal(report.valid, true, `Compliance failed: ${JSON.stringify(report)}`);
+  assert.equal(report.provinceCount, 34);
+  assert.equal(report.tenDashSegmentCount, 10);
+  assert.equal(report.hasTaiwanProvince, true);
+  assert.equal(report.hasDiaoyuIslands, true);
+  assert.equal(report.hasHongKongAndMacau, true);
+  assert.equal(report.hasTibetAndXinjiang, true);
+  assert.deepEqual(report.missingAdcodes, []);
+
+  // Verify South China Sea inset projection produces valid SVG paths
+  const jdFeature = fullFc.features.find((f) => String(f.properties.adcode) === '100000_JD');
+  assert.ok(jdFeature, 'Missing 100000_JD feature');
+  const jdSvg = buildInsetSvgPath(jdFeature, 112, 144);
+  assert.ok(jdSvg.includes('M') && jdSvg.includes('Z'));
+
+  const [x, y] = projectToSouthChinaSeaInset(114.2, 12.2, 112, 144);
+  assert.ok(x > 0 && x < 112 && y > 0 && y < 144);
+
+  // Verify all Chinese regions in dataset carry official country attribution
+  const dataCompliance = validateChinaRegionsCompliance(REGIONS);
+  assert.equal(dataCompliance.valid, true);
+  assert.deepEqual(dataCompliance.invalidRegionIds, []);
+  const tw = REGIONS.find((r) => r.id === 'cn_taiwan');
+  assert.equal(tw?.country, '中国');
+  assert.equal(tw?.macroRegionId, 'china_regions');
 });

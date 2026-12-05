@@ -11,7 +11,7 @@ import {
   Trash2,
 } from 'lucide-react';
 import { MACRO_REGIONS } from '../data/regions';
-import type { CustomPortraitStore, RegionProfile } from '../types/atlas';
+import type { CustomPortraitStore, MacroRegionId, RegionProfile } from '../types/atlas';
 import {
   computeAtlasProgress,
   generateRegionsJson,
@@ -55,7 +55,7 @@ git commit -m "feat: World Beauty Atlas MVP (24 regions, 96 portraits)"
 git remote add origin https://github.com/<你的用户名>/WorldBeautyAtlas.git
 git push -u origin main`;
 
-const HANDOFF_PROMPT = `这是一个纯静态的世界美女图鉴 Web 应用（index.html + regions.json + assets/portraits/<region_id>/1~4.jpg）。地图基于 Leaflet + CartoDB Dark 底图，按约 1/4 广东省（~4.5 万 km²）粒度划分文化区，每区展示 4 张 3:4 竖幅纪实自然光人像（由 1×2 二分图经 slice_grids_v2.sh 切分）、骨相五官、身材体态及文化内涵。请基于现有静态结构继续优化并保持可直接部署到 GitHub Pages。`;
+const HANDOFF_PROMPT = `这是一个纯静态的世界美学图鉴 Web 应用（index.html + regions.json + public/geo/china-standard-100000.json + assets/portraits/<region_id>/1~4.jpg）。地图基于 Leaflet + 高德中文标准底图，叠加中国标准国界与南海十段线（GS(2024)0650号）及南海诸岛附图，按约 1/4 广东省（~4.5 万 km²）粒度覆盖全球 76 区（含中国华东南西北 22 省域块），每区展示 4 张 3:4 竖幅纪实自然光人像、骨相五官、身材体态及文化内涵。请基于现有静态结构继续优化并保持可直接部署到 GitHub Pages。`;
 
 function triggerTextDownload(filename: string, content: string, mimeType: string) {
   const blob = new Blob([content], { type: mimeType });
@@ -83,6 +83,7 @@ export function WorkbenchView({
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [recentReports, setRecentReports] = useState<SliceBatchReport[]>([]);
   const [copiedBlock, setCopiedBlock] = useState<'deploy' | 'prompt' | null>(null);
+  const [matrixMacro, setMatrixMacro] = useState<MacroRegionId | 'all'>('all');
 
   const progress = computeAtlasProgress(regions, customPortraits);
   const validRegionIds = regions.map((r) => r.id);
@@ -190,7 +191,7 @@ export function WorkbenchView({
             <dt className="text-xs text-[#707683]">已覆盖文化区</dt>
             <dd className="font-mono-tabular mt-1 text-2xl font-medium text-[#F3F1EC]">
               {progress.regionsWithPhotos}
-              <span className="text-sm text-[#707683]"> / 24</span>
+              <span className="text-sm text-[#707683]"> / {regions.length}</span>
             </dd>
           </div>
           <div>
@@ -444,7 +445,9 @@ export function WorkbenchView({
                     <p className="font-mono-tabular text-xs font-medium text-[#F3F1EC]">
                       regions.json
                     </p>
-                    <p className="text-[11px] text-[#707683]">24 区完整结构化数据</p>
+                    <p className="text-[11px] text-[#707683]">
+                      {regions.length} 区完整结构化数据
+                    </p>
                   </div>
                 </div>
                 <Download className="h-3.5 w-3.5 text-[#A1A6B0]" />
@@ -538,17 +541,46 @@ export function WorkbenchView({
         </section>
       </div>
 
-      {/* Section 3: Complete 24-Region Naming & Asset Matrix */}
-      <section aria-label="24 区拼图命名对照与入库矩阵" className="mt-10 border-t border-white/15 pt-8">
-        <div className="flex flex-wrap items-baseline justify-between gap-2">
+      {/* Section 3: Complete 76-Region Naming & Asset Matrix */}
+      <section aria-label="全区拼图命名对照与入库矩阵" className="mt-10 border-t border-white/15 pt-8">
+        <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h2 className="font-editorial text-2xl font-semibold text-[#F3F1EC]">
-              03. 24 区拼图命名对照表（48 组 1×2 → 96 张 3:4 人像）
+              03. {regions.length} 区拼图命名对照表（{regions.length * 2} 组 1×2 →{' '}
+              {regions.length * 4} 张 3:4 人像）
             </h2>
             <p className="mt-1 text-xs text-[#A1A6B0]">
               将原始拼图按 <span className="font-mono-tabular text-[#F3F1EC]">&lt;region_id&gt;_a.jpg</span>（1–2 号位）与{' '}
               <span className="font-mono-tabular text-[#F3F1EC]">&lt;region_id&gt;_b.jpg</span>（3–4 号位）命名放入 <span className="font-mono-tabular">grids/</span>。
             </p>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1 rounded border border-white/10 bg-[#121418] p-1">
+            <button
+              type="button"
+              onClick={() => setMatrixMacro('all')}
+              className={`whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors ${
+                matrixMacro === 'all'
+                  ? 'bg-[#C8A26A] font-semibold text-[#0B0C0E]'
+                  : 'text-[#A1A6B0] hover:text-[#F3F1EC]'
+              }`}
+            >
+              全部 ({regions.length})
+            </button>
+            {MACRO_REGIONS.map((macro) => (
+              <button
+                key={macro.id}
+                type="button"
+                onClick={() => setMatrixMacro(macro.id)}
+                className={`whitespace-nowrap rounded px-2.5 py-1 text-xs transition-colors ${
+                  matrixMacro === macro.id
+                    ? 'bg-[#C8A26A] font-semibold text-[#0B0C0E]'
+                    : 'text-[#A1A6B0] hover:text-[#F3F1EC]'
+                }`}
+              >
+                {macro.shortLabel}
+              </button>
+            ))}
           </div>
         </div>
 
@@ -556,7 +588,7 @@ export function WorkbenchView({
           <table className="w-full min-w-[760px] border-collapse text-left text-xs">
             <thead>
               <tr className="border-b border-white/10 bg-[#0B0C0E] text-[#707683]">
-                <th className="px-4 py-3 font-medium">大区</th>
+                <th className="px-4 py-3 font-medium">大区 / 方位</th>
                 <th className="px-4 py-3 font-medium">文化区域</th>
                 <th className="px-4 py-3 font-medium">区域 ID</th>
                 <th className="px-4 py-3 font-medium">拼图命名规范</th>
@@ -565,7 +597,9 @@ export function WorkbenchView({
               </tr>
             </thead>
             <tbody className="divide-y divide-white/10">
-              {MACRO_REGIONS.flatMap((macro) =>
+              {MACRO_REGIONS.filter(
+                (m) => matrixMacro === 'all' || m.id === matrixMacro
+              ).flatMap((macro) =>
                 regions
                   .filter((r) => r.macroRegionId === macro.id)
                   .map((region) => (
@@ -573,7 +607,10 @@ export function WorkbenchView({
                       key={region.id}
                       className="transition-colors hover:bg-white/[0.02]"
                     >
-                      <td className="px-4 py-3 text-[#A1A6B0]">{macro.label}</td>
+                      <td className="px-4 py-3 text-[#A1A6B0]">
+                        {macro.shortLabel}
+                        {region.subRegion ? ` · ${region.subRegion}` : ''}
+                      </td>
                       <td className="px-4 py-3 font-medium text-[#F3F1EC]">
                         {region.nameZh}
                       </td>

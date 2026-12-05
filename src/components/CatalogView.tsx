@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { Columns2, MapPin, Search } from 'lucide-react';
-import { MACRO_REGION_MAP, MACRO_REGIONS } from '../data/regions';
+import { CHINA_SUB_REGIONS, MACRO_REGION_MAP, MACRO_REGIONS } from '../data/regions';
 import type { CustomPortraitStore, MacroRegionId, RegionProfile } from '../types/atlas';
 import {
   filterRegions,
@@ -26,12 +26,23 @@ export function CatalogView({
   onOpenLightbox,
 }: CatalogViewProps) {
   const [macroFilter, setMacroFilter] = useState<MacroRegionId | 'all'>('all');
+  const [chinaDirFilter, setChinaDirFilter] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
 
-  const filtered = useMemo(
-    () => filterRegions(regions, macroFilter, searchQuery),
-    [regions, macroFilter, searchQuery]
-  );
+  const filtered = useMemo(() => {
+    const base = filterRegions(regions, macroFilter, searchQuery);
+    if (macroFilter === 'china_regions' && chinaDirFilter !== 'all') {
+      return base.filter((r) => r.subRegion === chinaDirFilter);
+    }
+    return base;
+  }, [regions, macroFilter, chinaDirFilter, searchQuery]);
+
+  const handleSelectMacro = (macro: MacroRegionId | 'all') => {
+    setMacroFilter(macro);
+    if (macro !== 'china_regions') {
+      setChinaDirFilter('all');
+    }
+  };
 
   return (
     <main className="mx-auto w-full max-w-[1440px] px-4 py-8 sm:px-6 lg:py-10">
@@ -39,20 +50,20 @@ export function CatalogView({
       <div className="flex flex-col justify-between gap-6 border-b border-white/10 pb-8 lg:flex-row lg:items-end">
         <div className="max-w-2xl">
           <p className="font-mono-tabular text-xs text-[#C8A26A]">
-            24 个文化地理单元 · ~4.5 万 km² 基准尺度 · 96 张 3:4 纪实人像位
+            {regions.length} 个文化地理划分块 · ~4.5 万 km² 基准尺度 · {regions.length * 4} 张 3:4 纪实人像位
           </p>
           <h1 className="font-editorial mt-2 text-3xl font-semibold tracking-tight text-[#F3F1EC] sm:text-4xl">
-            全球 24 区美学图录
+            全球 {regions.length} 区美学图录
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-[#A1A6B0]">
-            以约四分之一广东省面积为文化观察尺度，跨越岭南四区、东亚、东南亚与南亚、中亚与中东、欧洲、非洲及美洲大洋洲，记录自然光下真实的人文骨相、体态与风土脉络。
+            以约四分之一广东省面积为文化观察尺度，细密覆盖中国华东、华南、华中、华北、东北、西南、西北 22 个省域板块以及全球主要国家代表性文化区，记录自然光下真实的人文骨相、体态与风土脉络。
           </p>
         </div>
 
         {/* Search Input */}
         <div className="w-full lg:w-72">
           <label htmlFor="catalog-search" className="sr-only">
-            检索文化区名称、编号或特征
+            检索文化区名称、国家、方位或编号
           </label>
           <div className="relative">
             <Search
@@ -64,7 +75,7 @@ export function CatalogView({
               type="search"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="检索区域、编号或关键词..."
+              placeholder="检索区域、国家、华东/西北..."
               className="w-full rounded border border-white/15 bg-[#121418] py-2 pl-9 pr-3 text-sm text-[#F3F1EC] placeholder:text-[#707683] focus:border-[#C8A26A] focus:outline-none"
             />
           </div>
@@ -82,14 +93,14 @@ export function CatalogView({
             type="button"
             role="tab"
             aria-selected={macroFilter === 'all'}
-            onClick={() => setMacroFilter('all')}
+            onClick={() => handleSelectMacro('all')}
             className={`whitespace-nowrap rounded px-3 py-1.5 text-xs font-medium transition-colors ${
               macroFilter === 'all'
                 ? 'bg-[#C8A26A] text-[#0B0C0E]'
                 : 'text-[#A1A6B0] hover:text-[#F3F1EC]'
             }`}
           >
-            全部 24 区
+            全部 {regions.length} 区
           </button>
           {MACRO_REGIONS.map((macro) => {
             const active = macroFilter === macro.id;
@@ -99,7 +110,7 @@ export function CatalogView({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setMacroFilter(macro.id)}
+                onClick={() => handleSelectMacro(macro.id)}
                 className={`whitespace-nowrap rounded px-3 py-1.5 text-xs font-medium transition-colors ${
                   active
                     ? 'bg-[#C8A26A] text-[#0B0C0E]'
@@ -117,17 +128,50 @@ export function CatalogView({
         </p>
       </div>
 
+      {/* Optional China Directional Sub-Filter */}
+      {macroFilter === 'china_regions' && (
+        <div className="mt-3 flex flex-wrap items-center gap-1.5">
+          <span className="mr-1 text-xs text-[#707683]">中国方位：</span>
+          <button
+            type="button"
+            onClick={() => setChinaDirFilter('all')}
+            className={`whitespace-nowrap rounded border px-2.5 py-1 text-xs transition-colors ${
+              chinaDirFilter === 'all'
+                ? 'border-[#C8A26A] bg-[#C8A26A]/15 text-[#C8A26A]'
+                : 'border-white/10 text-[#A1A6B0] hover:text-[#F3F1EC]'
+            }`}
+          >
+            全部方位
+          </button>
+          {CHINA_SUB_REGIONS.map((dir) => (
+            <button
+              key={dir}
+              type="button"
+              onClick={() => setChinaDirFilter(dir)}
+              className={`whitespace-nowrap rounded border px-2.5 py-1 text-xs transition-colors ${
+                chinaDirFilter === dir
+                  ? 'border-[#C8A26A] bg-[#C8A26A]/15 text-[#C8A26A]'
+                  : 'border-white/10 text-[#A1A6B0] hover:text-[#F3F1EC]'
+              }`}
+            >
+              {dir}
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* Empty State */}
       {filtered.length === 0 ? (
         <div className="mt-12 rounded-lg border border-white/10 bg-[#121418] px-6 py-16 text-center">
           <p className="font-editorial text-xl text-[#F3F1EC]">未找到匹配的文化区域</p>
           <p className="mt-2 text-xs text-[#A1A6B0]">
-            尝试清除搜索关键词或切换回「全部 24 区」视图。
+            尝试清除搜索关键词或切换回「全部 {regions.length} 区」视图。
           </p>
           <button
             type="button"
             onClick={() => {
               setMacroFilter('all');
+              setChinaDirFilter('all');
               setSearchQuery('');
             }}
             className="mt-5 rounded border border-[#C8A26A] px-4 py-2 text-xs font-medium text-[#C8A26A] transition-colors hover:bg-[#C8A26A] hover:text-[#0B0C0E]"
@@ -164,7 +208,11 @@ export function CatalogView({
 
                 {/* Clean Unboxed Metadata */}
                 <div className="mt-4 flex items-center gap-1.5 text-[11px] text-[#A1A6B0]">
-                  <span className="text-[#C8A26A]">{macro?.shortLabel}</span>
+                  <span className="text-[#C8A26A]">
+                    {region.country && region.subRegion
+                      ? `${region.country}·${region.subRegion}`
+                      : macro?.shortLabel}
+                  </span>
                   <span aria-hidden="true">·</span>
                   <span className="font-mono-tabular">{region.id}</span>
                   <span aria-hidden="true">·</span>
